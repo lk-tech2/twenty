@@ -57,13 +57,16 @@ export const useRecordCalendarGroupByRecords = (
         }),
       ];
 
+  // Records inside a day are shown in chronological order of the calendar
+  // field; position is only a tie-breaker.
   const orderByForRecords: RecordGqlOperationOrderBy | undefined =
-    !objectMetadataItem.isRemote &&
-    hasObjectMetadataItemPositionField(objectMetadataItem)
+    isDefined(calendarFieldMetadataItem)
       ? [
-          {
-            position: 'AscNullsFirst',
-          },
+          { [calendarFieldMetadataItem.name]: 'AscNullsLast' },
+          ...(!objectMetadataItem.isRemote &&
+          hasObjectMetadataItemPositionField(objectMetadataItem)
+            ? [{ position: 'AscNullsFirst' as const }]
+            : []),
         ]
       : undefined;
 
